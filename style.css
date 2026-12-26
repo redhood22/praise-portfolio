@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+/* Layout: full-screen sky; story panel left (bottom on phones); star map along the bottom */
+:root{--sky:#070a1f;--ink:#f3f1ff;--muted:#aaa9cf;--accent:#ffb547;--line:rgba(190,185,255,.18);--panel:rgba(12,15,40,.74);
+--display:'Unbounded','Trebuchet MS',sans-serif;--body:'Sora',system-ui,sans-serif;color-scheme:dark}
+html,body{height:100%;overflow:hidden}
+body{background:var(--sky);color:var(--ink);font-family:var(--body)}
+#app{position:relative;height:100%;touch-action:none}
+canvas{position:absolute;inset:0;display:block}
+#panel{position:absolute;left:max(24px,6vw);top:50%;width:min(390px,38vw);transform:translateY(-50%);transition:opacity .35s,transform .45s}
+#panel.away{opacity:0;transform:translateY(-42%);pointer-events:none}
+.kicker{color:var(--c,var(--accent));font-size:13px;font-weight:600;margin:0 0 10px}
+h1{font-family:var(--display);font-size:clamp(28px,4.4vw,58px);line-height:1.08;margin:0 0 16px;text-wrap:balance}
+#text{color:var(--muted);font-size:16px;line-height:1.65;margin:0 0 22px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:600 14px var(--body);padding:12px 20px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn.main{background:var(--c,var(--accent));border-color:transparent;color:#0b0d20}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+nav{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:2px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;max-width:calc(100% - 32px)}
+nav button{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:999px;color:var(--muted);font:500 13px var(--body);padding:9px 13px;cursor:pointer}
+nav i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none}
+nav button[aria-current="true"]{background:rgba(255,255,255,.11);color:var(--ink)}
+@media(max-width:760px){
+#panel{left:16px;right:16px;width:auto;top:auto;bottom:76px;transform:none;max-height:46%;overflow:auto;touch-action:pan-y}
+#panel.away{transform:translateY(20px)}
+h1{font-size:28px;margin-bottom:10px}#text{font-size:14px;margin-bottom:14px}
+nav span{display:none}nav button{padding:11px 13px}}
