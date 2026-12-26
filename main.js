@@ -48,7 +48,11 @@ float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
 mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fbm(vec3 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;}`;
+float fbm(vec3 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;}
+float crater(vec3 p){vec3 i=floor(p),f=fract(p);float d=1.;
+for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(x,y,z),c=i+g;
+vec3 o=vec3(hash(c),hash(c+7.1),hash(c+13.7));d=min(d,length(g+o-f)/(.16+.34*hash(c+3.3)));}
+return d<1.?smoothstep(.55,.88,d)*(1.-smoothstep(.88,1.,d))-(1.-smoothstep(.2,.85,d))*.4:0.;}`;
 const SURF={
 sun:`float a=fbm(p*5.),b=fbm(p*16.+a*2.);vec3 c=mix(vec3(.85,.25,.02),vec3(1.,.62,.08),smoothstep(.3,.65,b));
 c=mix(c,vec3(1.,.93,.6),smoothstep(.55,.8,a*b*2.));c*=1.-.5*smoothstep(.62,.75,fbm(p*2.6+4.));`,
@@ -81,14 +85,19 @@ c=mix(c,vec3(.97,.95,1.),heart);c*=1.+(fbm(p*18.)-.5)*.3;`,
 sky:`float band=exp(-pow(dot(p,normalize(vec3(.25,1.,.45)))*3.6,2.));float n=fbm(p*5.),dust=smoothstep(.45,.7,fbm(p*11.+3.));
 vec3 c=vec3(.008,.012,.035)+mix(vec3(.07,.08,.17),vec3(.17,.12,.13),n)*band*smoothstep(.25,.75,n)*(1.-.75*dust);c+=vec3(.035,.012,.06)*smoothstep(.5,.8,fbm(p*2.+8.));`};
 const bakeCam=new T.OrthographicCamera(-1,1,1,-1,0,1),bakeScene=new T.Scene(),quad=new T.Mesh(new T.PlaneGeometry(2,2));bakeScene.add(quad);
-function bake(kind,w){if(small)w/=2;
+/* fine grain per surface: [amount, craters] */
+const GRAIN={farm:[.3,.35],folio:[.28,0],mars:[.42,.55],edible:[.16,0],pluto:[.3,.5]};
+function bake(kind,w){if(small&&w>1024)w/=2;
+ const [grain,pits]=GRAIN[kind]||[0,0];
+ const extra=grain?`c*=1.+(fbm(p*38.)-.5)*${grain.toFixed(2)}+(fbm(p*11.)-.5)*${(grain*.8).toFixed(2)};`+(pits?`c*=1.+(crater(p*5.)*.55+crater(p*13.)*.35)*${pits.toFixed(2)};`:''):'';
  const rt=new T.WebGLRenderTarget(w,w/2,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
  quad.material=new T.ShaderMaterial({vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-  fragmentShader:NOISE+`void main(){float th=(1.-vUv.y)*3.14159265,ph=vUv.x*6.2831853;vec3 p=vec3(-cos(ph)*sin(th),cos(th),sin(ph)*sin(th));float alpha=1.;${SURF[kind]}gl_FragColor=vec4(c,alpha);}`});
+  fragmentShader:NOISE+`void main(){float th=(1.-vUv.y)*3.14159265,ph=vUv.x*6.2831853;vec3 p=vec3(-cos(ph)*sin(th),cos(th),sin(ph)*sin(th));float alpha=1.;${SURF[kind]}${extra}gl_FragColor=vec4(c,alpha);}`});
  ren.setRenderTarget(rt);ren.render(bakeScene,bakeCam);ren.setRenderTarget(null);quad.material.dispose();
  rt.texture.anisotropy=4;return rt.texture}
-const ball=(r,m)=>new T.Mesh(new T.SphereGeometry(r,64,48),m);
-const planet=(kind,r,w=1024)=>ball(r,new T.MeshStandardMaterial({map:bake(kind,w),roughness:.9}));
+const ball=(r,m)=>new T.Mesh(new T.SphereGeometry(r,96,64),m);
+const RELIEF={farm:.03,folio:.09,mars:.12,edible:.04,pluto:.07};
+const planet=(kind,r,w=2048)=>{const map=bake(kind,w);return ball(r,new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:RELIEF[kind],roughness:.88}))};
 
 const bodies=S.map(s=>{const g=new T.Group();g.position.set(...s.p);scene.add(g);const spin=new T.Group();g.add(spin);return{g,spin,orbit:[]}});
 const orbiter=(b,speed,tx,tz,start=0)=>{const tilt=new T.Group();tilt.rotation.set(tx,0,tz);const o=new T.Group();o.rotation.y=start;tilt.add(o);b.g.add(tilt);b.orbit.push([o,speed]);return o};
@@ -105,7 +114,7 @@ for(let i=0;i<8;i++){const a=i*Math.PI/4;add(scaffold,new T.CylinderGeometry(.03
 const sign=new T.Sprite(new T.SpriteMaterial({depthTest:false,map:canvasTex(512,160,x=>{x.fillStyle='#ffc928';x.fillRect(0,0,512,160);x.fillStyle='#15120a';
  for(let i=-40;i<560;i+=48)[0,134].forEach(y=>{x.beginPath();x.moveTo(i,y+26);x.lineTo(i+24,y);x.lineTo(i+48,y);x.lineTo(i+24,y+26);x.fill()});
  x.font='bold 40px Sora, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('UNDER CONSTRUCTION',256,82)})}));
-sign.scale.set(3,.94,1);sign.position.set(0,-1.65,1.9);sign.renderOrder=5;b.g.add(sign);
+sign.scale.set(3,.94,1);sign.position.set(0,-1.5,1.9);sign.renderOrder=5;sign.material.depthTest=true;b.g.add(sign);
 /* Earth: Folio, with candlestick skylines and a rising chart line */
 b=bodies[2];b.spin.add(planet('folio',3,2048));
 b.spin.add(ball(3.035,new T.MeshStandardMaterial({map:bake('clouds',1024),transparent:true,depthWrite:false})));
@@ -121,12 +130,13 @@ b=bodies[3];b.spin.add(planet('mars',2.5));
 /* Covers are read from the covers/ folder; a plain titled cover shows if a file is missing */
 function book(file,title,color){const c=document.createElement('canvas');c.width=256;c.height=384;const x=c.getContext('2d');
  x.fillStyle=color;x.fillRect(0,0,256,384);x.strokeStyle='#f0e6d2';x.lineWidth=5;x.strokeRect(18,18,220,348);x.fillStyle='#f0e6d2';x.textAlign='center';x.font='bold 28px Georgia, serif';title.split('|').forEach((s,i)=>x.fillText(s,128,120+i*40));
- const map=new T.CanvasTexture(c);map.anisotropy=4;const img=new Image();img.onload=()=>{x.drawImage(img,0,0,256,384);map.needsUpdate=true};img.src='covers/'+file+'.webp';
+ const map=new T.CanvasTexture(c);map.anisotropy=ren.capabilities.getMaxAnisotropy();const img=new Image();img.onload=()=>{x.drawImage(img,0,0,256,384);map.needsUpdate=true};img.src='covers/'+file+'.webp';
  const g=new T.Group(),m=mat(color,{roughness:.7}),face=new T.MeshStandardMaterial({map,roughness:.6,emissive:'#ffffff',emissiveMap:map,emissiveIntensity:.18});
  add(g,box(1,1.5,.05),[m,m,m,m,face,m],0,0,.11);add(g,box(1,1.5,.05),m,0,0,-.11);add(g,box(.07,1.5,.27),m,-.5,0,0);add(g,box(.93,1.42,.17),mat('#efe6cf',{roughness:1}),.01,0,0);return g}
 const BOOKS=[['pride-and-prejudice','PRIDE AND|PREJUDICE','#7d2f3b'],['time-machine','THE TIME|MACHINE','#2f4a6b'],['great-gatsby','THE GREAT|GATSBY','#1f3b5c'],['dracula','DRACULA','#4a1d22'],['alice','ALICE IN|WONDERLAND','#4f8f63'],['wizard-of-oz','THE WIZARD|OF OZ','#3c6e47'],['treasure-island','TREASURE|ISLAND','#7a5230'],['arsene-lupin','ARSENE|LUPIN','#a8462c']];
 for(let k=0;k<10;k++){const q=book(...BOOKS[2+k%6]);q.scale.setScalar(.8);onSurface(b.spin,q,ll(Math.asin(-.78+k*.173),k*2.4),2.68);q.quaternion.setFromUnitVectors(V(0,0,1),q.position.clone().normalize())}
-const moons=[[0,4,.28,.25,.6],[1,5,-.17,-.3,3.6]].map(([n,r,sp,tz,a])=>{const o=orbiter(b,sp,.2,tz,a),k=book(...BOOKS[n]);k.position.x=r;o.add(k);return{o,k}});
+const qa=new T.Quaternion(),tiltQ=[.14,-.16].map(z=>new T.Quaternion().setFromEuler(new T.Euler(.06,z<0?.3:-.3,z)));
+const moons=[[0,4,.1,.25,.6],[1,5,-.07,-.3,3.6]].map(([n,r,sp,tz,a])=>{const o=orbiter(b,sp,.2,tz,a),k=book(...BOOKS[n]);k.position.x=r;o.add(k);return{o,k}});
 /* Jupiter: Edible, with food and a grocery receipt being scanned */
 b=bodies[4];const jup=planet('edible',5,2048);b.spin.add(jup);
 const lathe=(pts,m)=>new T.Mesh(new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),32),m);
@@ -149,7 +159,7 @@ bread(){const s=new T.Shape();s.moveTo(-.45,-.4);s.lineTo(.45,-.4);s.lineTo(.45,
 const food=orbiter(b,.12,.22,-.16),names=Object.keys(FOOD),snacks=[];
 for(let i=0;i<14;i++){const a=i/14*Math.PI*2,f=FOOD[names[i%7]]();f.position.set(Math.cos(a)*7,Math.sin(i*2.3)*.35,Math.sin(a)*7);f.scale.setScalar(1.15);f.rotation.set(rnd()-.5,rnd()*6,rnd()-.5);food.add(f);snacks.push(f)}
 /* Pluto: the waitlist flag, with the Edible logo on waving cloth */
-b=bodies[5];b.spin.add(planet('pluto',1.2,512));b.spins=false;bodies[4].spins=false;
+b=bodies[5];b.spin.add(planet('pluto',1.2,1024));b.spins=false;bodies[4].spins=false;
 const metal=mat('#d9dbe6',{metalness:.8,roughness:.3});
 add(b.g,new T.CylinderGeometry(.035,.035,2,10),metal,0,2.1,0);add(b.g,new T.SphereGeometry(.07,12,10),mat('#e8c25a',{metalness:.7}),0,3.12,0);
 const cloth=document.createElement('canvas');cloth.width=384;cloth.height=256;const cx=cloth.getContext('2d');cx.fillStyle='#eadfff';cx.fillRect(0,0,384,256);cx.fillStyle='#9a6be0';cx.fillRect(0,0,14,256);
@@ -171,6 +181,43 @@ for(let i=0;i<(small?1800:3500);i++){const u=rnd()*2-1,a=rnd()*Math.PI*2,q=Math.
 const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(pos,3));sg.setAttribute('color',new T.Float32BufferAttribute(col,3));sg.setAttribute('size',new T.Float32BufferAttribute(size,1));
 const stars=new T.Points(sg,starMat);stars.frustumCulled=false;scene.add(stars);
 
+/* ---------- asteroid belt between Mars and Jupiter ---------- */
+const rockTex=canvasTex(256,256,x=>{x.fillStyle='#8a8079';x.fillRect(0,0,256,256);
+ for(let i=0;i<2600;i++){const v=60+rnd()*150|0;x.fillStyle=`rgba(${v+8},${v},${v-8},.5)`;x.beginPath();x.arc(rnd()*256,rnd()*256,rnd()**3*9+.6,0,7);x.fill()}
+ for(let i=0;i<45;i++){const px=rnd()*256,py=rnd()*256,r=4+rnd()**2*18;x.fillStyle='rgba(35,28,24,.45)';x.beginPath();x.arc(px,py,r,0,7);x.fill();x.strokeStyle='rgba(215,205,190,.55)';x.lineWidth=r*.18;x.beginPath();x.arc(px,py,r,.2,2.6);x.stroke()}});
+function rockShape(detail){const g=new T.IcosahedronGeometry(1,detail),p=g.attributes.position;
+ const dents=Array.from({length:7},()=>[V(rnd()-.5,rnd()-.5,rnd()-.5).normalize(),.3+rnd()*.4]),o=rnd()*9;
+ for(let i=0;i<p.count;i++){const v=V().fromBufferAttribute(p,i).normalize();
+  let r=1+.28*Math.sin(v.x*2.3+o)*Math.sin(v.y*2.9+o*2)+.16*Math.sin(v.y*5.1+v.z*4+o)+.08*Math.sin(v.x*11+o)*Math.sin(v.z*13+v.y*7);
+  dents.forEach(([d,w])=>{const k=v.distanceTo(d)/w;if(k<1)r-=.2*(1-k*k)*w*2});
+  p.setXYZ(i,v.x*r,v.y*r,v.z*r)}
+ g.computeVertexNormals();return g}
+const rockMat=new T.MeshStandardMaterial({map:rockTex,bumpMap:rockTex,bumpScale:.12,roughness:1});
+const belt=[],dummy=new T.Object3D(),tones=['#d9cfc4','#b8a999','#9c928a','#c4ad93'];
+/* three detailed shapes for the big rocks, three light ones for pebbles */
+for(let n=0;n<6;n++){const big=n<3,count=big?(small?10:18):(small?80:160),mesh=new T.InstancedMesh(rockShape(big?7:2),rockMat,count),list=[];
+ for(let i=0;i<count;i++){const z=rnd()*150-95,r=194+(rnd()+rnd()-1)*9,size=big?.5+rnd()**2*.9:.07+rnd()**2*.3;
+  list.push({p:V(Math.sqrt(r*r-z*z),(rnd()+rnd()-1)*5-1.5,z),s:V(size*(1+rnd()*.5),size*(.65+rnd()*.35),size),a:rnd()*6,w:(rnd()-.5)*(big?.3:.9)});
+  mesh.setColorAt(i,new T.Color(tones[rnd()*4|0]))}
+ mesh.frustumCulled=false;scene.add(mesh);belt.push({mesh,list})}
+function tumble(t){belt.forEach(({mesh,list})=>{list.forEach((k,i)=>{dummy.position.copy(k.p);dummy.scale.copy(k.s);dummy.rotation.set(k.a+t*k.w,k.a*2+t*k.w*.7,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});mesh.instanceMatrix.needsUpdate=true})}
+tumble(0);
+
+/* ---------- shooting stars, drawn far behind whatever you are looking at ---------- */
+scene.add(cam);
+const meteors=[0,1,2].map(()=>{const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute([0,0,0,-1,0,0],3));g.setAttribute('color',new T.Float32BufferAttribute([1,1,1,0,0,0],3));
+ const line=new T.Line(g,new T.LineBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
+ line.visible=false;line.frustumCulled=false;cam.add(line);return{line,life:0,v:V()}});
+let nextMeteor=1.5;
+function shoot(dt){nextMeteor-=dt;
+ if(nextMeteor<0){const q=meteors.find(q=>q.life<=0);nextMeteor=1.5+Math.random()*3.5;
+  if(q){const h=38,w=h*cam.aspect,a=-.25-Math.random()*.6,dir=Math.random()<.5?1:-1;
+   q.v.set(Math.cos(a)*dir,Math.sin(a),0).multiplyScalar(55+Math.random()*35);
+   q.line.position.set((Math.random()*2-1)*w,Math.random()*h*1.2-h*.2,-100);
+   q.line.rotation.z=Math.atan2(q.v.y,q.v.x);q.line.scale.x=7+Math.random()*9;q.life=1;q.line.visible=true}}
+ meteors.forEach(q=>{if(q.life<=0)return;q.life-=dt*1.2;q.line.position.addScaledVector(q.v,dt);q.line.material.opacity=Math.sin(Math.PI*Math.max(0,q.life));q.line.visible=q.life>0})}
+
 /* ---------- rocket ---------- */
 const rocket=new T.Group(),rk=new T.Group();rocket.add(rk);scene.add(rocket);
 const white=mat('#eef0f6',{metalness:.45,roughness:.3}),red=mat('#d8402a',{metalness:.3,roughness:.35}),dark=mat('#3a3d48',{metalness:.8,roughness:.35});
@@ -182,14 +229,33 @@ const fg=glow('#ff9a3d',1.5,.8);fg.position.y=-.85;rk.add(fg);
 const puffs=Array.from({length:70},()=>{const p=glow('#ffb080',.8,0);scene.add(p);return{p,life:0}});let pi=0;
 
 /* ---------- camera and travel ---------- */
-let W,H,phone;
-function resize(){W=$('app').clientWidth;H=$('app').clientHeight;phone=W<=760;ren.setSize(W,H);cam.aspect=W/H;
- cam.setViewOffset(W,H,phone?0:-W*.2,phone?H*.155:0,W,H);cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+let dive=null,diveT=0;
+let W,H,phone,offY=0,fitH=0,hoodTop=0;
+const panel=$('panel');
+function resize(){W=$('app').clientWidth;H=$('app').clientHeight;phone=W<=760;ren.setSize(W,H);cam.aspect=W/H;offY=null;frameUp()}
+/* on phones the planet lives between the top buttons and the text */
+function frameUp(){
+ let want=0;
+ if(phone){const top=$('soundBtn')?$('soundBtn').getBoundingClientRect().bottom+6:70,bottom=Math.max(top+170,panel.offsetTop);
+  want=H/2-(top+bottom)/2;fitH=(bottom-top)/2;hoodTop=top}
+ offY=offY===null?want:offY+(want-offY)*.12;
+ cam.setViewOffset(W,H,phone?0:-W*.2*(1-diveT),offY*(1-diveT),W,H);cam.updateProjectionMatrix()}
+/* size = how far each world's decorations reach; lift = aim point above its centre */
+const extent=[6.3,2.8,4,4.4,6.6,2.3],lift=[0,-.25,0,0,0,.95];
 const reach=[10,3,4.8,5,7.8,2.8];
-function view(i){const a=cam.aspect,d=reach[i]*(phone?Math.max(3,2.75/a):Math.max(3.3,5/a));return bodies[i].g.position.clone().add(V(0,d*.18,d))}
-function park(i,t){const r=reach[i]*.92+.5,a=t*.45+1;return bodies[i].g.position.clone().add(V(Math.cos(a)*r,Math.sin(a*.7)*r*.25+r*.15,Math.sin(a)*r))}
-function face(dir){rocket.quaternion.slerp(new T.Quaternion().setFromUnitVectors(V(0,1,0),dir.clone().normalize()),.25)}
+function aim(i){return bodies[i].g.position.clone().add(V(0,lift[i],0))}
+function view(i){let d;
+ if(phone){const px=Math.max(70,Math.min(fitH,W*.49));d=extent[i]*(H/2)/(Math.tan(21*Math.PI/180)*px)}
+ else d=reach[i]*Math.max(3.3,5/cam.aspect);
+ return aim(i).add(V(0,d*.18,d))}
+addEventListener('resize',resize);new ResizeObserver(resize).observe($('app'));resize();
+/* parking orbit around a world, and the direction of travel along it */
+function park(i,t){const r=reach[i]*.92+.5,a=t*.45+1;return bodies[i].g.position.clone().add(V(Math.cos(a)*r,Math.sin(a)*r*.2+r*.15,Math.sin(a)*r))}
+function drift(i,t){const a=t*.45+1;return V(-Math.sin(a),Math.cos(a)*.2,Math.cos(a)).normalize()}
+/* a flight leaves along the orbit it was on and arrives along the next one, so it never snaps round */
+function route(a,b){const p0=park(a,clock),p3=park(b,clock),k=p0.distanceTo(p3)*.38,side=(a+b)%4<2?1:-1,high=V(0,(a+b)%2?7:12,side*7);
+ return new T.CubicBezierCurve3(p0,p0.clone().addScaledVector(drift(a,clock),k).add(high),p3.clone().addScaledVector(drift(b,clock),-k).add(high),p3)}
+function face(dir,k){rocket.quaternion.slerp(new T.Quaternion().setFromUnitVectors(V(0,1,0),dir.clone().normalize()),k)}
 const look=bodies[0].g.position.clone();
 cam.position.copy(view(0));rocket.position.copy(park(0,0));
 
@@ -201,14 +267,14 @@ function show(i){if(cur!==i){cur=i;fill(i)}}
 function land(){const end=flight.u>.5?flight.b:flight.a;flight=null;$('panel').style.opacity='';show(end)}
 
 /* star map, buttons and arrow keys */
-go=i=>{i=clamp(i,0,S.length-1);if(flight)land();if(i===cur)return;
+go=i=>{if(solar.landed)return;i=clamp(i,0,S.length-1);if(flight)land();if(i===cur)return;
  if(calm){show(i);return}
  flight={a:cur,b:i,u:0,to:1,auto:true,t:0,dur:Math.min(3.2,2+Math.abs(i-cur)*.25)}};
 
 /* wheel and finger: amount is in "planets", positive means onwards */
 function drive(amount){
  quietAt=performance.now()+(touching?1e9:220);
- if(locked||!amount)return;
+ if(locked||!amount||solar.landed)return;
  if(flight&&flight.auto)return;
  if(calm){const i=clamp(cur+Math.sign(amount),0,S.length-1);show(i);locked=true;return}
  if(!flight){const b=cur+Math.sign(amount);if(b<0||b>=S.length)return;flight={a:cur,b,u:0,to:0}}
@@ -217,40 +283,63 @@ function drive(amount){
  flight.released=false;
  if(flight.to===1){locked=true;flight.released=true}}        /* one planet per gesture */
 
-/* gesture over: carry on if we are past 15%, otherwise drift back */
-function release(){quietAt=0;locked=false;if(flight&&!flight.auto&&!flight.released){flight.to=flight.to>.15?1:0;flight.released=true}}
+/* gesture over: only past 85% does it finish by itself; otherwise the rocket waits where you left it */
+function release(){quietAt=0;locked=false;if(flight&&!flight.auto&&!flight.released){
+ if(flight.to>=.85)flight.to=1;else if(flight.to<=.15)flight.to=0;flight.released=true}}
+
+/* drag sideways (or with the mouse) to turn the world you are at */
+const spinV={x:0,y:0},UP=V(0,1,0),RIGHT=V(1,0,0);
+function turn(i,dx,dy){const g=bodies[i].g;g.rotateOnWorldAxis(UP,dx);g.rotateOnWorldAxis(RIGHT,dy)}
+let turning=false;
+window.solar={thrust:0,sun:1};
 
 function frame(now){
  const dt=Math.min((now-last)/1000,.05);last=now;const m=calm?0:dt;clock+=m;uTime.value=clock;
- bodies.forEach(b=>{if(b.spins!==false)b.spin.rotation.y+=m*.06;b.orbit.forEach(([o,s])=>o.rotation.y+=m*s)});
+ frameUp();
+ bodies.forEach(b=>{if(b.spins!==false&&!turning)b.spin.rotation.y+=m*.06;b.orbit.forEach(([o,s])=>o.rotation.y+=m*s)});
  jup.rotation.y=Math.sin(clock*.2)*.18;wave(clock);
- /* keep the book covers turned towards the viewer as they orbit */
- moons.forEach(({o,k},i)=>k.rotation.set(.12,-o.rotation.y+Math.sin(clock*.6+i*2)*.5,i?-.18:.15));
+ /* the sign stays facing you however the planet is turned */
+ sign.position.set(0,-1.5,1.9).applyQuaternion(bodies[1].g.quaternion.clone().invert());
  snacks.forEach(f=>f.rotation.y+=m*.5);
+ if(!calm){tumble(clock);shoot(dt)}
+ if(!turning&&!flight){turn(cur,spinV.x,spinV.y);const k=Math.exp(-dt*3);spinV.x*=k;spinV.y*=k}
  if(quietAt&&now>quietAt)release();
 
- const before=rocket.position.clone();let speed=0;
+ let speed=0,roll=0;
+ if(!solar.landed){dive=null;diveT=Math.max(0,diveT-dt/1.1)}
  if(flight){const f=flight,was=f.u;
-  if(f.auto){f.t+=dt;f.u=smooth(clamp(f.t/f.dur,0,1))}else f.u+=(f.to-f.u)*(1-Math.exp(-dt*(f.released?4.5:12)));
+  if(f.auto){f.t+=dt;f.u=smooth(clamp(f.t/f.dur,0,1))}else f.u+=(f.to-f.u)*(1-Math.exp(-dt*(f.released?2.6:10)));
   speed=Math.abs(f.u-was)/Math.max(dt,.001);
-  const e=f.u,hop=Math.sin(e*Math.PI),from=park(f.a,clock),to=park(f.b,clock);
-  const mid=from.clone().add(to).multiplyScalar(.5).add(V(0,9,9));
-  rocket.position.lerp(new T.QuadraticBezierCurve3(from,mid,to).getPoint(e),.4);
+  const e=f.u,hop=Math.sin(e*Math.PI),path=route(f.a,f.b);
+  rocket.position.copy(path.getPoint(e));
+  if(!calm)face(path.getTangent(clamp(e,.001,.999)),1-Math.exp(-dt*9));
+  roll=Math.abs(f.b-f.a)>0?smooth(clamp((e-.25)/.5,0,1))*Math.PI*2:0;
   cam.position.lerp(view(f.a).lerp(view(f.b),e).add(V(0,hop*6,hop*12)),.3);
-  look.lerp(bodies[f.a].g.position.clone().lerp(bodies[f.b].g.position,e).lerp(rocket.position,hop*.85),.3);
+  look.lerp(aim(f.a).lerp(aim(f.b),e).lerp(rocket.position,hop*.85),.3);
   show(e>.5?f.b:f.a);
-  $('panel').style.opacity=1-clamp(Math.min(e,1-e)*3.5,0,1);
-  if(f.auto?f.t>=f.dur:f.released&&Math.abs(f.u-f.to)<.004){f.u=f.to;land()}
- }else{rocket.position.lerp(park(cur,clock),calm?1:.08);
-  cam.position.lerp(view(cur),.08);look.lerp(bodies[cur].g.position,.1)}
+  panel.style.opacity=1-clamp(Math.min(e,1-e)*3.5,0,1);
+  if(f.auto?f.t>=f.dur:f.released&&(f.to===0||f.to===1)&&Math.abs(f.u-f.to)<.004){f.u=f.to;land()}
+ }else if(solar.landed){
+  /* dive: the rocket goes into the planet and the camera follows it down */
+  const c=bodies[cur].g.position;
+  if(!dive){dive={cam:cam.position.clone(),rocket:rocket.position.clone(),dir:cam.position.clone().sub(c).normalize()}}
+  diveT=Math.min(1,diveT+dt/1.55);
+  const r=smooth(clamp(diveT*1.45,0,1)),k=Math.pow(diveT,2.2),into=c.clone().addScaledVector(dive.dir,2.2);
+  rocket.position.copy(dive.rocket).lerp(c.clone().addScaledVector(dive.dir,6),Math.min(1,r*2)).lerp(into,clamp(r*2-1,0,1));
+  face(c.clone().sub(rocket.position),.25);rocket.scale.setScalar(1-.6*r);
+  cam.position.copy(dive.cam).lerp(c.clone().addScaledVector(dive.dir,3.12),k);look.lerp(c,.2)
+ }else{rocket.scale.lerp(V(1,1,1),.1);rocket.position.lerp(park(cur,clock),rocket.position.distanceTo(park(cur,clock))>.3?.12:1);if(!calm)face(drift(cur,clock),1-Math.exp(-dt*6));
+  cam.position.lerp(view(cur),.08);look.lerp(aim(cur),.1)}
 
- const heading=rocket.position.clone().sub(before);
- if(!calm&&heading.lengthSq()>1e-6)face(heading);
+ rk.rotation.y=roll;
+ solar.thrust=solar.landed?1-diveT:clamp(speed*2,0,1);solar.sun=flight?clamp(flight.a===0?1-flight.u*2:flight.b===0?flight.u*2-1:0,0,1):cur===0?1:0;
  flame.scale.set(1,(speed>.03?1.6:.7)+Math.sin(now*.04)*.12,1);
  if(speed>.03){const q=puffs[pi++%70];q.life=1;q.p.position.copy(V(0,-1.1,0).applyQuaternion(rocket.quaternion).add(rocket.position))}
  puffs.forEach(q=>{q.life=Math.max(0,q.life-dt*1.4);q.p.material.opacity=q.life*.55;const s=.3+(1-q.life)*1.6;q.p.scale.set(s,s,1)});
  sky.position.copy(cam.position);stars.position.copy(cam.position);
- cam.lookAt(look);ren.render(scene,cam);requestAnimationFrame(frame)}
+ cam.lookAt(look);cam.updateMatrixWorld();
+ moons.forEach(({o,k},i)=>{o.updateWorldMatrix(true,false);o.getWorldQuaternion(qa).invert();k.quaternion.copy(qa).multiply(cam.quaternion).multiply(tiltQ[i])});
+ if(!solar.covered)ren.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
 const step=d=>go((flight?flight.b:cur)+d);
@@ -258,13 +347,28 @@ addEventListener('keydown',e=>{if($('card').open)return;if(e.key=='ArrowRight'||
 /* about six mouse-wheel notches, or half a screen of finger travel, per planet */
 addEventListener('wheel',e=>{if($('card').open||e.ctrlKey)return;const px=e.deltaY*(e.deltaMode===1?33:1);drive(clamp(px,-120,120)/600)},{passive:true});
 let finger=null;
-$('app').addEventListener('touchstart',e=>{const p=$('panel');
- if($('card').open||e.touches.length>1||(p.contains(e.target)&&p.scrollHeight>p.clientHeight+2)){finger=null;return}
- finger={x:e.touches[0].clientX,y:e.touches[0].clientY,moved:false};touching=true;locked=false},{passive:true});
-$('app').addEventListener('touchmove',e=>{if(!finger)return;const t=e.touches[0],dx=finger.x-t.clientX,dy=finger.y-t.clientY;
- if(!finger.moved&&Math.hypot(dx,dy)<8)return;
- finger.moved=true;e.preventDefault();
- drive((Math.abs(dy)>=Math.abs(dx)?dy:dx)/(innerHeight*.5));finger.x=t.clientX;finger.y=t.clientY},{passive:false});
-const lift=()=>{if(!finger)return;finger=null;touching=false;release()};
-$('app').addEventListener('touchend',lift);$('app').addEventListener('touchcancel',lift);
+const cv=ren.domElement;
+function spinBy(dx,dy){if(flight||solar.landed)return;const k=5/Math.max(320,Math.min(W,H));spinV.x=dx*k;spinV.y=dy*k;turn(cur,spinV.x,spinV.y)}
+$('app').addEventListener('touchstart',e=>{
+ if($('card').open||e.touches.length>1||(panel.contains(e.target)&&panel.scrollHeight>panel.clientHeight+2)){finger=null;return}
+ finger={x:e.touches[0].clientX,y:e.touches[0].clientY,mode:null};locked=false;spinV.x=spinV.y=0},{passive:true});
+$('app').addEventListener('touchmove',e=>{if(!finger)return;const t=e.touches[0],dx=t.clientX-finger.x,dy=t.clientY-finger.y;
+ if(!finger.mode){if(Math.hypot(dx,dy)<10)return;
+  finger.mode=!flight&&Math.abs(dx)>Math.abs(dy)*1.1?'turn':'travel';turning=finger.mode==='turn';touching=finger.mode==='travel'}
+ e.preventDefault();
+ if(finger.mode==='turn')spinBy(dx,dy);else drive(-dy/(innerHeight*.6));
+ finger.x=t.clientX;finger.y=t.clientY},{passive:false});
+const lift_=()=>{if(!finger)return;const travelled=finger.mode==='travel';finger=null;turning=false;touching=false;if(travelled)release()};
+$('app').addEventListener('touchend',lift_);$('app').addEventListener('touchcancel',lift_);
+/* mouse: click and drag to turn */
+let mouse=null;cv.style.cursor='grab';
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;mouse={x:e.clientX,y:e.clientY};turning=true;spinV.x=spinV.y=0;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!mouse)return;spinBy(e.clientX-mouse.x,e.clientY-mouse.y);mouse={x:e.clientX,y:e.clientY}});
+/* a tap on the planet lands on it */
+let press=null;const ray=new T.Raycaster();
+cv.addEventListener('pointerdown',e=>press={x:e.clientX,y:e.clientY});
+cv.addEventListener('pointerup',e=>{if(!press||flight||Math.hypot(e.clientX-press.x,e.clientY-press.y)>6)return;
+ const b=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);
+ if(ray.intersectObject(bodies[cur].spin,true).length&&solar.land)solar.land()});
+const drop=()=>{mouse=null;turning=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 }
