@@ -13,11 +13,18 @@
     <p class="kicker" id="kicker"></p>
     <h1 id="title"></h1>
     <p id="text"></p>
-    <div class="row"><a class="btn main" id="visit" target="_blank" rel="noopener"></a><button class="btn" id="next"></button></div>
+    <div class="row"><button class="btn main" id="contact">Contact me</button><a class="btn main" id="visit" target="_blank" rel="noopener"></a><button class="btn" id="next"></button></div>
   </section>
+  <button class="btn" id="topContact" hidden>Contact me</button>
   <nav id="map" aria-label="Star map"></nav>
+  <dialog id="card">
+    <h2>Say hello</h2>
+    <p id="mail"></p>
+    <div class="row"><a class="btn main" id="send">Send email</a><button class="btn" id="copy">Copy</button><button class="btn" id="close">Close</button></div>
+  </dialog>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="main.js"></script>
+<script src="sound.js"></script>
 </body>
 </html>

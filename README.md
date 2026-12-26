@@ -4,6 +4,7 @@ A portfolio where each project is a planet and a rocket flies you between them.
 
 ## Run it
 Double-click `index.html` (needs internet for Three.js and the fonts).
+Scroll or drag to travel between planets; use the star map or arrow keys to choose a destination.
 
 ## Where things live
 - `index.html`: page structure
