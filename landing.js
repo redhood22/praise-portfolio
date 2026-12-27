@@ -307,7 +307,17 @@ function buildCity() {
   rocket.scale.setScalar(.72); scene.add(rocket);
 
   /* soft clouds and smoke, built from many faint puffs */
-  const puff = tex(256, 256, x => { for (let i = 0; i < 70; i++) { const a = rnd() * 6.283, d = rnd() * 70, px = 128 + Math.cos(a) * d * 1.3, py = 128 + Math.sin(a) * d * .7, r = 22 + rnd() * 34; const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2); } });
+  const puff = (() => {   /* built by hand: drawing faint gradients on a canvas left coloured specks on iPhone */
+    const n = 256, alpha = new Float32Array(n * n), data = new Uint8Array(n * n * 4);
+    for (let i = 0; i < 70; i++) {
+      const a = rnd() * 6.283, d = rnd() * 70, px = 128 + Math.cos(a) * d * 1.3, py = 128 + Math.sin(a) * d * .7, r = 22 + rnd() * 34;
+      for (let y = Math.max(0, py - r | 0); y < Math.min(n, py + r); y++) for (let x = Math.max(0, px - r | 0); x < Math.min(n, px + r); x++) {
+        const f = 1 - Math.hypot(x - px, y - py) / r; if (f > 0) alpha[y * n + x] += .22 * f * (1 - alpha[y * n + x]);
+      }
+    }
+    for (let i = 0; i < n * n; i++) { data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = 255; data[i * 4 + 3] = Math.round(alpha[i] * 255); }
+    const t = new T.DataTexture(data, n, n, T.RGBAFormat); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  })();
   const sprite = (color, op) => new T.Sprite(new T.SpriteMaterial({ map: puff, color, opacity: op, transparent: true, depthWrite: false, fog: false }));
   const clouds = Array.from({ length: small ? 70 : 115 }, () => {
     const s = sprite(['#8fc7aa', '#3f7a5e', '#d8f3e6', '#1f5a41'][rnd() * 4 | 0], .75), w = 12 + rnd() * 22;
