@@ -1,1 +1,6 @@
-logos/
+logos/*
+!logos/GTCO.*
+!logos/DANGCEM.*
+!logos/BUAFOODS.*
+!logos/MTNN.*
+!logos/ZENITHBANK.*
