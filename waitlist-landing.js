@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap"><style>
-body.wl :is(#panel,#map,#topContact,#soundBtn){opacity:0!important;pointer-events:none}
+body.wl :is(#panel,#bar,#topContact,#soundBtn){opacity:0!important;pointer-events:none}
 #wlSnow{position:fixed;inset:0;z-index:31;pointer-events:none;opacity:0;transition:opacity .55s;background:radial-gradient(ellipse at 28% 35%,#fff,transparent 60%),radial-gradient(ellipse at 75% 68%,#cfc8ee,transparent 55%),#a9a4d0}
 #wlSnow.on{opacity:1}
 #wl{position:fixed;inset:0;z-index:21;visibility:hidden;background:#14100d;overflow:hidden}
@@ -39,7 +39,7 @@ box.innerHTML = `<canvas id="wlWorld"></canvas><div id="wlStage">
    <div id="wlStatus"><span>9:41</span><svg width="72" height="14" viewBox="0 0 72 14" fill="#000" aria-hidden="true"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4h3v9h-3zM15 1h3v12h-3z"/><path d="M33 3c3 0 6 1 8 3l-2 2c-3-3-9-3-12 0l-2-2c2-2 5-3 8-3zm0 5c1.5 0 3 .6 4 1.6L33 13l-4-3.4c1-1 2.5-1.6 4-1.6z"/><rect x="47" y="1" width="21" height="12" rx="3.5" fill="none" stroke="#000" opacity=".5"/><rect x="49" y="3" width="17" height="8" rx="2"/></svg></div>
    <div id="wlIsland"></div><div id="wlFit"><div id="wlView"></div></div><div id="wlBar"></div>
   </div></div></div>
- <div id="wlSide"><div class="row"><a class="btn main" style="--c:#ead9f5" href="https://ediblee.vercel.app/" target="_blank" rel="noopener">Visit the waitlist</a><button class="btn" id="wlPeek">Look around</button><button class="btn" id="wlOff">Take off</button></div><small>Demo, emails are not saved</small></div>
+ <div id="wlSide"><div class="row"><a class="btn main" style="--c:#ead9f5" href="https://ediblee.vercel.app/" target="_blank" rel="noopener">Visit the waitlist</a><button class="btn" id="wlPeek">Look around</button><button class="btn" id="wlOff">Take off</button></div></div>
 </div>`;
 const dust = document.createElement('div'); dust.id = 'wlSnow';
 document.body.append(box, dust);
@@ -101,7 +101,7 @@ const pg = () => root.querySelector('.pg');
 function reset() {
   root.innerHTML = PAGE;
   root.querySelector('.moon').onclick = () => { const d = pg().classList.toggle('dark'); $('wlGlass').classList.toggle('dark', d); };
-  root.querySelector('form').onsubmit = e => { e.preventDefault(); stopDemo(); root.querySelector('.note').textContent = 'This is a demo, nothing was saved.'; };
+  root.querySelector('form').onsubmit = e => { e.preventDefault(); stopDemo(); root.querySelector('.note').textContent = 'Join the real list at ediblee.vercel.app'; };
   $('wlGlass').classList.remove('dark');
 }
 function demo() {
@@ -114,7 +114,17 @@ $('wlGlass').addEventListener('wheel', stopDemo, { passive: true });
 
 /* ---------- the library ---------- */
 let lib = null;
-function buildPluto() {
+/* Pluto's mountains take the most work, so the world is made in small slices while the rocket is parked */
+let making = null;
+function makeSome(ms) {
+  making = making || makePluto();
+  const until = performance.now() + ms; let step;
+  do step = making.next(); while (!step.done && performance.now() < until);
+  if (step.done) lib = step.value;
+  return step.done;
+}
+function buildPluto() { makeSome(Infinity); return lib; }
+function* makePluto() {
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), small = innerWidth <= 760;
   let seed = 23; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const ren = new T.WebGLRenderer({ canvas: $('wlWorld'), antialias: true, powerPreference: 'high-performance' });
@@ -164,7 +174,8 @@ function buildPluto() {
   const step = small ? 1.5 : 1, land_ = new T.PlaneGeometry(420, 280, Math.round(420 / step), Math.round(280 / step));
   land_.rotateX(-Math.PI / 2); land_.translate(0, 0, -100);
   const lp = land_.attributes.position;
-  for (let i = 0; i < lp.count; i++) lp.setY(i, height(lp.getX(i), lp.getZ(i)));
+  for (let i = 0; i < lp.count; i++) { lp.setY(i, height(lp.getX(i), lp.getZ(i))); if (i % 200 === 199) yield; }
+  yield;
   land_.computeVertexNormals();
   const ln = land_.attributes.normal, colors = new Float32Array(lp.count * 3);
   const C = h => new T.Color(h), plain = C('#a89aa2'), tholin = C('#80646a'), glacier = C('#e7e4ef'), rockDark = C('#4d455c'), rockMid = C('#8a819c'), snowC = C('#eef1fb'), c = new T.Color();
@@ -182,8 +193,10 @@ function buildPluto() {
       c.lerp(snowC, Math.min(1, snow));
     }
     c.toArray(colors, i * 3);
+    if (i % 200 === 199) yield;
   }
   land_.setAttribute('color', new T.BufferAttribute(colors, 3));
+  yield;
   /* fine grain and tiny pits, tiled over the whole land */
   const grain = tex(512, 512, (x, w) => {
     x.fillStyle = '#d6d6d6'; x.fillRect(0, 0, w, w);
@@ -196,6 +209,7 @@ function buildPluto() {
   add(scene, land_, new T.MeshStandardMaterial({ vertexColors: true, map: grain, bumpMap: grain, bumpScale: .09, roughness: .92 }));
   scene.fog = new T.FogExp2('#2b2545', .0052);
 
+  yield;
   /* broken stones, frost on their upper faces, settled into the ground */
   const stoneMat = new T.MeshStandardMaterial({ vertexColors: true, map: grain.clone(), roughness: .9, flatShading: true });
   stoneMat.map.repeat.set(2, 2); stoneMat.map.needsUpdate = true;
@@ -225,6 +239,7 @@ function buildPluto() {
     stone(x, z, big);
     for (let j = 0; j < 4; j++) stone(x + (rnd() - .5) * big * 6, z + (rnd() - .5) * big * 6, big * (.1 + rnd() * .25));
   }
+  yield;
   const pebbles = new T.InstancedMesh(stones[0], stoneMat, small ? 350 : 700), o = new T.Object3D();
   for (let i = 0; i < pebbles.count; i++) {
     const x = (rnd() - .5) * 60, z = 20 - rnd() * 55, k = .02 + rnd() * rnd() * .11;
@@ -256,6 +271,7 @@ function buildPluto() {
   const flakeGeo = new T.BufferGeometry(); flakeGeo.setAttribute('position', new T.Float32BufferAttribute(flakes, 3));
   const snow = new T.Points(flakeGeo, new T.PointsMaterial({ size: .14, map: dot, color: '#ffffff', transparent: true, opacity: .8, depthWrite: false })); snow.frustumCulled = false; scene.add(snow);
 
+  yield;
   /* the rocket */
   const profile = pts => { const s = new T.Shape(); s.moveTo(...pts[0]); pts.slice(1).forEach(p => s.lineTo(...p)); return s; };
   const slab = (pts, d) => { const g = new T.ExtrudeGeometry(profile(pts), { depth: d, bevelEnabled: true, bevelSize: .09, bevelThickness: .09, bevelSegments: 3 }); g.translate(0, 0, -d / 2); return g; };
@@ -289,6 +305,7 @@ function buildPluto() {
 
 
 
+  yield;
   /* red dust on the way down, and a puff at touchdown */
   const puff = (() => {   /* built by hand: drawing faint gradients on a canvas left coloured specks on iPhone */
     const n = 256, alpha = new Float32Array(n * n), data = new Uint8Array(n * n * 4);
@@ -341,6 +358,9 @@ function buildPluto() {
   }
   const run = () => { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame); };
   return {
+    /* compile the shaders now, draw once a moment later to send the textures to the graphics card */
+    warm() { size(); const culled = []; scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); ren.compile(scene, cam);
+      setTimeout(() => { if (!window.solar.landed) ren.render(scene, cam); culled.forEach(o => o.frustumCulled = true); }, 700); },
     size,
     start(done) { leaving = 0; gone = null; arrived = done; t = calm ? 8 : 0; smoke.forEach(q => { q.life = 0; q.s.material.opacity = 0; }); size(); run(); },
     depart(done) { arrived = null; t = Math.max(t, 6.5); leaving = .001; gone = done; run(); },
@@ -380,7 +400,15 @@ addEventListener('keydown', e => { if (!here) return; e.stopImmediatePropagation
 const btn = document.createElement('button');
 btn.className = 'btn main'; btn.id = 'wlLand'; btn.textContent = 'Land on the waitlist'; btn.onclick = land;
 document.querySelector('#panel .row').prepend(btn);
-const sync = () => { const has = $('title').textContent === 'The waitlist'; btn.hidden = !has; if (has) $('visit').hidden = true; };
+/* build this world ahead of time, once the rocket has parked here, so landing doesn't freeze */
+let soon = 0;
+const prepare = () => {
+  if (lib || btn.hidden) return;
+  if (window.solar.moving || window.solar.landed) { soon = setTimeout(prepare, 250); return; }
+  if (!makeSome(7)) { soon = requestAnimationFrame(prepare); return; }
+  if (lib.warm) requestAnimationFrame(() => lib.warm());
+};
+const sync = () => { const has = $('title').textContent === 'The waitlist'; btn.hidden = !has; if (has) $('visit').hidden = true; clearTimeout(soon); cancelAnimationFrame(soon); if (has) soon = setTimeout(prepare, 500); };
 new MutationObserver(sync).observe($('title'), { childList: true });
 sync();
 const other = solar.land;

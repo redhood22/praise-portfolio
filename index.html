@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Praise's solar system</title>
+<meta name="description" content="I'm Praise. I build web products, and each planet here is one of them. Available for freelance work and full-time roles.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://redhood22.github.io/praise-portfolio/">
+<meta property="og:title" content="Praise's solar system">
+<meta property="og:description" content="Fly a rocket between the things I've built. Available for work.">
+<meta property="og:image" content="https://redhood22.github.io/praise-portfolio/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Sora:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -13,14 +24,25 @@
     <p class="kicker" id="kicker"></p>
     <h1 id="title"></h1>
     <p id="text"></p>
+    <p id="avail" hidden></p>
     <div class="row"><button class="btn main" id="contact">Contact me</button><a class="btn main" id="visit" target="_blank" rel="noopener"></a><button class="btn" id="next"></button></div>
   </section>
   <button class="btn" id="topContact" hidden>Contact me</button>
-  <nav id="map" aria-label="Star map"></nav>
+  <nav id="bar" aria-label="Star map">
+    <div id="map"></div>
+    <button id="allBtn" aria-label="All projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>All projects</span></button>
+  </nav>
   <dialog id="card">
-    <h2>Say hello</h2>
-    <p id="mail"></p>
-    <div class="row"><a class="btn main" id="send">Send email</a><button class="btn" id="copy">Copy</button><button class="btn" id="close">Close</button></div>
+    <h2 tabindex="-1" autofocus>Say hello</h2>
+    <p>Got a project or a role in mind? Message me.</p>
+    <a class="way" id="wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg><span><b>WhatsApp</b><small>Opens a chat with me</small></span></a>
+    <a class="way" id="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></svg><span><b>Email</b><small id="mail"></small></span></a>
+    <div class="row"><button class="btn" id="copy">Copy email</button><button class="btn" id="close">Close</button></div>
+  </dialog>
+  <dialog id="all">
+    <h2 tabindex="-1" autofocus>All projects</h2>
+    <ul id="list"></ul>
+    <div class="row"><button class="btn" id="allClose">Close</button></div>
   </dialog>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

@@ -5,7 +5,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const img = n => (window.EDIBLE_IMG && EDIBLE_IMG[n]) || 'edible/' + n;
 
 document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;500;600;700;800&display=swap"><style>
-body.ed :is(#panel,#map,#topContact,#soundBtn){opacity:0!important;pointer-events:none}
+body.ed :is(#panel,#bar,#topContact,#soundBtn){opacity:0!important;pointer-events:none}
 #edVeil{position:fixed;inset:0;z-index:31;pointer-events:none;opacity:0;transition:opacity .55s;background:radial-gradient(ellipse at 30% 30%,#fff6ea,transparent 55%),radial-gradient(ellipse at 74% 70%,#d9c2fb,transparent 55%),radial-gradient(ellipse at 20% 80%,#e7b58e,transparent 50%),#cdb2d8}
 #edVeil.on{opacity:1}
 #edBox{position:fixed;inset:0;z-index:21;visibility:hidden;background:#d9d6d1;overflow:hidden}
@@ -24,9 +24,8 @@ body.ed :is(#panel,#map,#topContact,#soundBtn){opacity:0!important;pointer-event
 #edBar{position:absolute;bottom:7px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#000;pointer-events:none}
 #edSide{display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto}
 #edSide .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-#edSide small{color:#fff;font-size:12px;background:rgba(24,20,30,.72);padding:3px 10px;border-radius:99px}
 #edSide .btn:not(.main){background:rgba(24,20,30,.78);color:#fff;border-color:rgba(255,255,255,.22)}
-@media(max-width:760px){#edSide{order:-1}#edSide .row{gap:6px}#edSide .btn{padding:9px 10px;font-size:12px;white-space:nowrap}#edSide small{font-size:11px}}
+@media(max-width:760px){#edSide .row{gap:6px}#edSide .btn{padding:9px 10px;font-size:12px;white-space:nowrap}}
 @media(min-width:761px){#edSide{position:absolute;right:28px;top:22px;align-items:flex-end}#edSide .row{flex-direction:column;align-items:stretch;text-align:center}}
 @media(prefers-reduced-motion:reduce){#edPhone{transition:none}}
 </style>`);
@@ -40,7 +39,7 @@ box.innerHTML = `<canvas id="edWorld"></canvas><div id="edStage">
    <div id="edStatus"><span id="edTime">8:16</span><svg width="72" height="14" viewBox="0 0 72 14" fill="#000" aria-hidden="true"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4h3v9h-3zM15 1h3v12h-3z"/><path d="M33 3c3 0 6 1 8 3l-2 2c-3-3-9-3-12 0l-2-2c2-2 5-3 8-3zm0 5c1.5 0 3 .6 4 1.6L33 13l-4-3.4c1-1 2.5-1.6 4-1.6z"/><rect x="47" y="1" width="21" height="12" rx="3.5" fill="none" stroke="#000" opacity=".5"/><rect x="49" y="3" width="17" height="8" rx="2"/></svg></div>
    <div id="edIsland"></div><div id="edView"></div><div id="edUrl">tryediblee.com</div><div id="edBar"></div>
   </div></div></div>
- <div id="edSide"><div class="row"><a class="btn main" style="--c:#c6a0f6" href="https://tryediblee.com/" target="_blank" rel="noopener">Visit Edible</a><button class="btn" id="edReplay">Replay</button><button class="btn" id="edPeek">See the kitchen</button><button class="btn" id="edOff">Take off</button></div><small>Demo with a sample receipt</small></div>
+ <div id="edSide"><div class="row"><a class="btn main" style="--c:#c6a0f6" href="https://tryediblee.com/" target="_blank" rel="noopener">Visit Edible</a><button class="btn" id="edReplay">Replay</button><button class="btn" id="edPeek">See the kitchen</button><button class="btn" id="edOff">Take off</button></div></div>
 </div>`;
 const veil = document.createElement('div'); veil.id = 'edVeil';
 document.body.append(box, veil);
@@ -224,7 +223,7 @@ function cook() {
 }
 function plan(fresh) {
   show('plan', PLAN());
-  app.querySelectorAll('.meal').forEach(m => m.onclick = () => RECIPES[m.dataset.n] ? (stopAll(), recipe(m.dataset.n)) : toast('This demo has the Burritos and the Frittata'));
+  app.querySelectorAll('.meal').forEach(m => m.onclick = () => RECIPES[m.dataset.n] ? (stopAll(), recipe(m.dataset.n)) : toast('Open the Burritos or the Frittata'));
   if (!fresh) return;
   toast('Your meal plan is ready!');
   if (auto) { later(1800, () => scrollTo(360)); later(3800, () => scrollTo(800)); later(5600, () => press(app.querySelector('[data-n^="Broccoli"]'))); later(6200, () => recipe('Broccoli and Cheddar Frittata')); }
@@ -451,7 +450,14 @@ addEventListener('keydown', e => { if (!here) return; e.stopImmediatePropagation
 const btn = document.createElement('button');
 btn.className = 'btn main'; btn.id = 'edLand'; btn.textContent = 'Land on Edible'; btn.onclick = land;
 document.querySelector('#panel .row').prepend(btn);
-const sync = () => { const has = $('title').textContent === 'Edible'; btn.hidden = !has; if (has) $('visit').hidden = true; };
+/* build this world ahead of time, once the rocket has parked here, so landing doesn't freeze */
+let soon = 0;
+const prepare = () => {
+  if (world || btn.hidden) return;
+  if (window.solar.moving || window.solar.landed) { soon = setTimeout(prepare, 250); return; }
+  world = build(); if (world.warm) world.warm();
+};
+const sync = () => { const has = $('title').textContent === 'Edible'; btn.hidden = !has; if (has) $('visit').hidden = true; clearTimeout(soon); if (has) soon = setTimeout(prepare, 500); };
 new MutationObserver(sync).observe($('title'), { childList: true });
 sync();
 const other = solar.land;

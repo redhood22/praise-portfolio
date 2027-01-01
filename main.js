@@ -1,26 +1,32 @@
-// Put your contact email between the quotes.
-const EMAIL='';
+// Contact details. The WhatsApp number is written with the country code and no + or leading 0.
+const EMAIL='praisenlemchukwu@gmail.com',WHATSAPP='2348131524532',HELLO='Hi Praise, I saw your portfolio';
 const LOGO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAMAAAAJixmgAAABIFBMVEWalaIhIR89KmE/QEBCLmlfYGBqS6J+Uc6Ae4ejfeGagMr+/v4TFBWUZtgEBQXr4/bw6vkmIzHl1/mLWtLo3ffRuPbYw/fcyvY0KUrGqPPi0vkbGCbz7vsiHTFKSkyads+4t7l5eXlZWVmop6lLOWw2Njazltbo4PJmZGvgzvrezvc8MlKJh4u7me7Hw8zAnfJ1V6yifdVbRIenhNdkSpVCNVxTRHDd3N2HY7yYl5gTDSTLyszZ2Ni7pta8usLd0eqCS8gqHURzaojCudBsVpOaauDR0dHe1ud9SMXg3t5cVmmalqKqhuHOzs9gW2re3OO+oetWPYVAQD+hnqjCq93gzPjh4N9/aKV5dYiAXb2Qc7vAvr7AwL8fIB8fICAgHx+Mg3xyAAAAYHRSTlP//////////////wD///9QMP+O/3L/8c///6n/Gv////////////9k/7q8////8f//////////c////82K//+q////////r5H/av///7z/eP//////xWn///////////+yfmKiAAAQTklEQVR42u2diYLaOBJA2XN212DZmBs3hzlMA+lp+gwBOun0kck9ydyzs7v//xcr2ZYs+TYYyw1Urg5g5OeSqkqlspUT9kxyB+AD8O4Cg/JqtRr6Sr2YUYZSwEnD065K3sDjcyVMVpnkLYeddmEIPICH8I0wUcoZ5K1GOO9CxQmstsMPgwe2Mwg8i3TmZQdwJF4oGQSOduJKhQFeReTNooYLEc8dUMAg4jGZtFrDV9HO/ZwCphTsYeMUbM4yOYQFqfAq0EQTMmADkxGsFNr+MnumZtItqcOAc26THq/cEWDSo5WytHORFThXmD6dozyZ8uNOBpNW/7UGJAKuKNl1OgnInQVccAJn0yZtLsUD8J4AP3carQPwrgMXDsAH4MMY3kMNL3vTT62ERNMifUjT/tadL7ho+HE6yIucRO4+pq3hEw22m+clsG1tkaaGwYgjLWYegfATfZMMcC/PG9dAzvfWB47VpbtiFniRkrupAGvZwDWQRyHn+jIBYIY3FZscRNzdOvBIpHHzA627bZnKQcTT9YAjG625SOG2eiCFaGkqOjwS+//5VjW8ECm38DGV6LBLX2JR/tpqyQyzuNgm8AC3JMqddKLhHsUrd0+MXPJiKlOvDrYITHqXOADp8F4Tly/mp9RiwNQOBYI69UtXTisWMIh0VRMVze5SbPi8kO13tgaMh5OYT0m/QsemcjYJbOLeloBVObyFLSlYzF+7J6ekv7ViAI8t4FkM+xHQQMKyJErsBLlIcRk9L11SmBXUaJf7JC1gbCR9QkjsM/yjD+BaW7KWm6KUrOAenZ6CbS8I1u1yJt539nKp0EDrxpEUjA1IcGyTaI8OmSOo2G7Jqv8ghnjf/EugajxKw9msHssJ62kB98LGEBlk/kFfES6Zr9YrPbSmDen5YOwG/VskfrKzjVrLlhhtDpq4U/JvkRi13jaAv4pRJmRbsFmW0RgNWpMBI9pftgqMm0+vCFemO+w8IDewXeDUwiwpT9ssOSDzsSPAZK6yZKeJaQHL3ICvw1KHKQIvuto7TXv3TguUTyMon4I+MRq5PUuJAlblbADPE0xOuhKQbylgEJyuTQv4baJJ5k4A8NtsAE/FbWbVr7MH3E0UWMs+cC9R4HkAcCkbwDC+Tk4GQgCwzgHYK/CQRokpWANPARg6SACA5C+ACP6f83X8trvBt1SklR3gLcrPFDDYB2B934B/PgAfuvQBeGeA9QPwoUvvEDAMLa+D4/D5TgDTKR4wCJTOTgDTGQ+Bw2Mt9g7YJ02rqtur4Mkg8Hwgry1hBc96BoFHm1Xyg2iJ+LeZAT7ZLKcVUgtLgEuZAd4waxmyts4beJA88NenBrzdLq1nDxjd/rBJYlZ6AsBN1i11Ri16ldBYJiQSvKSoTVUh21067wEsbHd9uMkXuIl+pQjcNIUjMJJ9Az7aN2A5RWC5eYSkyQu4eZQ28JFsAOu8gFHzqQKb0gR8gCdN2HiawJIFfMQTWOYALHMCblnAnb0BPtpP4Hx6wDW5xh+41mSBP97c3HSg3Nyd0HJ3Q6RD5DE+MBJuwGbzDPBjq2mLFeqz91Kjm6xEckOqfWTP+YyOd66eI01qJrCeHeBBM0aWErq0qT2RbjrFZf65AxutT2jgXnPiSWYKQcH/l5s4ibXIe10PyQe4xBX4iAKeeivYwdu0fzaHowqrcD0Oay5cwAay/JkXMDyBCQP8vlmLomGi5aZ5R5UkvBetOPmIBl4KTA4EGO1NJjVOwFe1y8vJ5PKWAv4sG+M68iiGY1hSVVUSPjfdfQPeUIfexEs3qgAuJ9yBLy/7tRvyiip0ZKfpCXrWRX4kWHV4cPSbL70gB76YvBGYIj4IbAo34Ms+EhoYauGH+XsoP0DphcqJQOoO4X38/5gy8h6obA2jCvqm1N4IKg/gd30MrBqwqtE54034iOhSwJvGJYF/WcCTz6ivpwuMRtan/lX/6uoKAhvjkKoelQIFeErJLc5yU/3KIjb6umpJCsAmnnCPcK/O+jeCFE9YDl0vBYiuW59Cf4wLfHXVf6Pa/XwT5FwcXgh8huSifycAX70Bf82yoMUi/O0WRuGlM1P6RYn97nWpc9FwcSuvzy6QIOC4otuc0aVUhK0h4Ks3kvuCroOci06Lmnp9cY/kiwWs+/dKJCVKoyxII0TsD16YcvYSjnjdxRwfORetL1uXV/rl1JCzOylYXSU3KM1zfDwej6teMkZvHCMxP/nTPWrv/vTiZcn6Up1ljtuzc1HUS8YfeG4C//0OBOnKS5uQscpAVqCYf5s/VSvViov/uGI2eHpfpa8kC60mBmyql3Re2NzvzwvP4RMTTssloqtjl66gktDL6PfYEAoxplQrzw357bRaJJeSgY7bsYOBsXpN3GKj2Da3CSiUixDmpypL4tIPc+5lt1gve37AfKlStp7m/rzSgJfR7j2smmMQ58L6s82L9Hn+wZB2ucgyoVOs179/Rsn3dU+hoZ6dz2YzY3eCc1M+fHjmvCjmG7N25Rj1nWNGzTZwUmPYHsKm/WmU0RnXy3XUwY6PbWYTGCIjqfsLC+P9BtWhoeBXG0WXbtcYwYctxA7AB+C9AVaZyYB7IqTHjJKR+Wkgl/2SyHjsmDpQkVrJEUWvnQ7IhTthQNptHFs29Vm56vKdDnv8rUOIu6Jf+TBj9s45f/aty2bjwwyTfUw7pfUiD39g7IOx6mBb4ypynLPZP9t1dxzh64q+rTPI7ktgibfvwhejbAZxJPSwkeMRB2uY6avI57fNuOe3+k8ewVE9mrCKh3+CXLUdaR0btM6oI8nQUnV36eLvpwUY2RZOV42gkDHuJfBGhXEl/HZr8nBaKbp1Gx83GJgJpU1ka7Z0sSo6guVyVImGSmItDHxBz5aYyZKaGDAzN7RSMr9cmPPhVWmMI0vXJKi8gbBhJRyzFZwAqJZYWLBmCiAXcTZsIoPXZvNfVgDPDv0mR3GvQsXJakwzG9WzMzvjQdJ7a+OGTx5YZIBzWitATf7HfukLY1IfTM/OfjEoSXgUx1YS7+ol0F1pwnXyeLloGS2cOb//gnJqGJhJeBh5GWPWj8V1GQIm+iYpASXep3H2xcxavnHHPGulLXNCHGIIbDa/kpwJrbC03DGVMHALRerIWpJEvDtNu63QUqWWF+77BvBfV2opVta1UaS6gaF8U6h0XcMrDagX+zawlEQqPhcnLQ1UuPIAG7/680pg0uoRg+fQpCwTS6NEL8DAl2TlIY2lFrKMBJdazMW0leBMr/tJsVQM6vqe6w22MQYlDPxZ2Kgnr7G2ZAB/IquHzJKCjtRtimNpxXxJRz+5pkD4BxvUvWqDgSclYWPlxl89pIGpyaIgAXbZz2cZzWMAlCTgsWZIvgeuHpr6vYTAHNaHVWp9mLJkuSsifSKXWMyKBZeYr05GbyQ9YD1OhSUPxpfUOFXxvKsZNLf2cikQXh/VPOT2iBZXaQuWF5devYIqeZhYl4YfMKrxgEUteEFcuLnte6rQqq9ii3qwyLhypya+F3xgjeICgL+ZGzCu4lHxsJ7eXvrTHgWIVac0Euhowl7lV3HZkik6ryqeCVuYFgCMFSsH8crNrlHLQHEylhjgLwMZAVaFxa1hVAI7dFDZ1p2AFg/8TDB/YHdx6fvb29qtKYyJeoEE/mP+4BLrQyEPbkbAMsfiUi9g4e7X15aM4C/0T2T59S6syKnGuSLeAk79Np4sFYjvNvCR0cX2CTjlu1oA5xu1OAAjPw5/78+NWvD2TuToeAIfpQtsCj9gVMSfOnA+zw/YuH84ReA8V+BJ/ihdYIBv/QJ8H3qQJnCeNzB6jkcn9X0e+AHn3cCdXieafHyCwO7dCRZy9CfvaNJTAxZdwJIsbvCU/ycIPI/1eCn/3fqeDPAoHnDnoOFMA8seYzjOdvGx90vMILCwGES30i2wA8DwsXh3UZwwvNPyUVjbD+tZAk4j0to74FKmHsZ7AN7OJnF71aX5AEtrxkvCxrvxcgJeimkDP4pcgT+mvqH2CV9g3Lz4mBYw3tKak5X+Q0w40BOibjDNCbiXOvCULzCZCkpCujtq8wLGG3rLQso7avMCTn/P9AFfYC11YJnvbAlneFpC2nEHH2C847H/HvVb80p8gK+jPbl/G0aaDzAJtOap2yw+wNgNpzYdpnYc5pLE66Y9d6D2NuYCrKUdWdqrGn+SeADLKQdaKlmnS87z59bIPqTmhu0enVyTuTXaT80rtUTf3eNTAe6m7JUWtskSpwkDl4fDcuhnv2LgRcozpU39wnh4/qPEALcVpaC0hYgZUzmd2fC/Kd6NzORQgVIoUcArBT1IQVlFHMLIgKi90WAwuvH6mDZoTT0uidrrjqZeubDrebfbk4KirM2GcOWVQdemgK1HR8yiOUU4nhZdq5DFtY89+GrudefK456YR4w8wjck/+35Zlc27dHnhjoLSpEAS4pFHMkLQyOtGY9BN/saG+Pq2FU7M9cd0WdmOTXfEJ1mSd9kGZ2Rton3qhoT2B5Soui3qd21HSmwlg3xWmSad5LOGaC3klIwAT6JCexTvEIDLGXazgAnr+j24vSWekynoFvb0AmvC+xXjmUDLJlqD0r3Bi95k3LjzBaCYn7hoXh06VQewB3f0hUMsHRUtxDdd0SR3Quh471lophfevHmN1zmWBNYcwCLxHBZQ4wav6zu/xAdb4jWSk3XdYDl4ZmOvvFc1ABW4gKDvENLg/kCO0oR5VABNbMRaTt0QvGK1j8G2JR6nXbx7Pj938ZhHQJWGGAQAZgpP4P+t0NXWcLhKtmUmn3G0FSfUGN3mbfGMgKjeB/n1MESY59bm0+9LeDv4gHT9lfUFg4vJGotkR65LeKmezbv1DQEhjbFEcW7oHv3iA6wEpkzrAU8p5ywZg+qj/awZFyIrXuRtc090RqxVD8/YcczxTtIJJW0DrBEAiga18N2Y5e5dJnyqXdlJvFFLjcv5hOahUJghQUON1rG9UchcncRNLapKMRxJey+OWUPyH/0Cq2MXXuSSsy6NRwKvDT3ke12AlPlbNTFgNFjURO9Yw16dgTfSK6KJD4w7NBya7oIddBsmEz1UTYnZINR+hVoxwaN3VLgCHw3XUgRVgec5f0t0XtlBvxH9OKlQjVxkGQeeI0uLYSsOImetzMQS9d1rdiIrv5svuHzTRkDFq4H3lP765Yx9t05zo6RDJDdg+Rx4H1AxoChe+12PV1mp6t1vcY+TPd0vdenOtNp0ilC7JYqsSKtJyw4lq7uE3Bhn4ALFnBl3zR8slfAhX3T8AEYSXu3gWkr/bAPGt5jYKlgAD8UpF3klSwDpYwJsGoBK+VdBL6zLBS1eihYz/Z/KNTV3eMtYA0DG9haQYU6LlgbH81sOSdSzyhT3T5f+sSNU29jl1ugF8Qr2Go9FIJEmWXUKDmFnLD9I6lvsGo8CpEkrCiCiwyVaCcPaOBKxIOyGJpE1NWPAlO2FPEytbPrdUJ4287CtGjEWdRwOxKv5KrEWxWUhwCb9cD0i0zZaOUhDFc5FzxKD4vnBcVfjOOGmbTSQyVEZhXBu9YSVOrDIKlm1A83VkFnXS4Khz3TDsAH4N2R/wNWXBlXBu0FigAAAABJRU5ErkJggg==';
 const S=[
-{n:'Me',c:'#ffb547',p:[0,0,0],k:'You are at the centre of my solar system',t:"Hi, I'm Praise",d:'I build web products to solve my own problems, and each planet out there is one of them. Climb in, have a look and get ready for liftoff.'},
-{n:'Farmwise',c:'#d6cfc0',p:[54,0,-8],k:'Mercury · final-year project',t:'Farmwise',d:'My final-year project. It spots diseases in your crops and tells you how to prevent or treat them. It is in the repair dock right now and will reopen once it has had a few fixes.'},
-{n:'Folio',c:'#19d46a',p:[104,0,6],k:'Earth · NGX portfolio tracker',t:'Folio',d:'You can use it to track your Nigerian stocks, see which dividends you qualify for, and get alerted before the ex-dividend date.',v:['Visit Folio','https://www.ngxfolio.cc/']},
-{n:'Shelfie',c:'#f0e6d2',p:[162,0,-6],k:'Mars · virtual bookshelf',t:'Shelfie',d:'Every book you have ever read, on one shelf you can share. Find a book by title or scan its barcode, take a closer look in 3D, then make the shelf your own with a finish you love.',v:['Visit Shelfie','https://useshelfie.cc/']},
-{n:'Edible',c:'#c49cff',p:[227,0,5],k:'Jupiter · AI meal planner',t:'Edible',d:'Upload a grocery receipt or paste your list and get a meal plan built from what you already bought.',v:['Visit Edible','https://tryediblee.com/']},
-{n:'Waitlist',c:'#a9dcff',p:[288,0,-4],k:'Pluto · where Edible started',t:'The waitlist',d:'The small page that collected sign-ups before Edible existed. Far out, but part of the story.',v:['Visit the waitlist','https://ediblee.vercel.app/']}];
+{n:'Me',c:'#ffb547',p:[0,0,0],k:'You are at the centre of my solar system',t:"Hi, I'm Praise",d:'I build web products to solve my own problems, and each planet out there is one of them. Climb in and have a look.',a:'Available for freelance work and full-time roles.'},
+{n:'Farmwise',s:'Spots crop diseases and says how to treat them',c:'#d6cfc0',p:[54,0,-8],k:'Mercury · final-year project',t:'Farmwise',d:'My final-year project. It spots diseases in your crops and tells you how to prevent or treat them.',v:['Visit Farmwise','https://farmwisee.vercel.app/']},
+{n:'Folio',s:'Nigerian stock portfolio and dividend tracker',c:'#19d46a',p:[104,0,6],k:'Earth · NGX portfolio tracker',t:'Folio',d:'You can use it to track your Nigerian stocks, see which dividends you qualify for, and get alerted before the ex-dividend date.',v:['Visit Folio','https://www.ngxfolio.cc/']},
+{n:'Shelfie',s:'Your reading history on a shelf you can share',c:'#f0e6d2',p:[162,0,-6],k:'Mars · virtual bookshelf',t:'Shelfie',d:'Every book you have ever read, on one shelf you can share. Find a book by title or scan its barcode, take a closer look in 3D, then make the shelf your own with a finish you love.',v:['Visit Shelfie','https://useshelfie.cc/']},
+{n:'Edible',s:'AI meal plans from your grocery receipt',c:'#c49cff',p:[227,0,5],k:'Jupiter · AI meal planner',t:'Edible',d:'Upload a grocery receipt or paste your list and get a meal plan built from what you already bought.',v:['Visit Edible','https://tryediblee.com/']},
+{n:'Waitlist',s:'The sign-up page Edible started with',c:'#a9dcff',p:[288,0,-4],k:'Pluto · where Edible started',t:'The waitlist',d:'The small page that collected sign-ups before Edible existed. Far out, but part of the story.',v:['Visit the waitlist','https://ediblee.vercel.app/']}];
 const $=id=>document.getElementById(id);
 let cur=0,flight=null,go;
-function fill(i){const s=S[i];$('panel').style.setProperty('--c',s.c);$('kicker').textContent=s.k;$('title').textContent=s.t;$('text').textContent=s.d;
+function fill(i){const s=S[i];$('panel').style.setProperty('--c',s.c);$('kicker').textContent=s.k;$('title').textContent=s.t;$('text').textContent=s.d;$('avail').textContent=s.a||'';$('avail').hidden=!s.a;
  $('contact').hidden=i!==0;$('topContact').hidden=i===0;
  $('visit').hidden=!s.v;if(s.v){$('visit').textContent=s.v[0];$('visit').href=s.v[1];}
  $('next').textContent=i==0?'Launch the rocket':i==S.length-1?'Fly home':'Fly to '+S[i+1].t.replace('The ','the ');
  [...$('map').children].forEach((b,j)=>b.setAttribute('aria-current',j==i));}
-S.forEach((s,i)=>{const b=document.createElement('button');b.style.setProperty('--c',s.c);b.setAttribute('aria-label',s.n);b.innerHTML='<i></i><span>'+s.n+'</span>';b.onclick=()=>go(i);$('map').append(b);});
+S.forEach((s,i)=>{const b=document.createElement('button');b.style.setProperty('--c',s.c);b.setAttribute('aria-label',s.n);b.innerHTML='<img src="thumbs/'+i+'.webp" alt=""><span>'+s.n+'</span>';b.onclick=()=>go(i);$('map').append(b);
+ if(!i)return;const row=document.createElement('li');row.innerHTML='<button><img src="thumbs/'+i+'.webp" alt=""><span><b>'+s.n+'</b><small>'+s.s+'</small></span></button><a href="'+s.v[1]+'" target="_blank" rel="noopener" aria-label="Open '+s.n+'">Open</a>';
+ row.querySelector('button').onclick=()=>{$('all').close();go(i)};$('list').append(row);});
+$('allBtn').onclick=()=>$('all').showModal();$('allClose').onclick=()=>$('all').close();
+$('wa').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(HELLO);$('send').href='mailto:'+EMAIL+'?subject='+encodeURIComponent(HELLO);$('mail').textContent=EMAIL;
 go=i=>{cur=i;fill(i)};
 $('next').onclick=()=>go((cur+1)%S.length);
-$('contact').onclick=$('topContact').onclick=()=>{$('mail').textContent=EMAIL||'My email is coming soon.';$('send').hidden=$('copy').hidden=!EMAIL;$('send').href='mailto:'+EMAIL;$('card').showModal()};
+$('contact').onclick=$('topContact').onclick=()=>{$('copy').textContent='Copy email';$('card').showModal()};
 $('close').onclick=()=>$('card').close();
 $('copy').onclick=()=>navigator.clipboard.writeText(EMAIL).then(()=>$('copy').textContent='Copied').catch(()=>getSelection().selectAllChildren($('mail')));
+/* tapping the dim area outside a box closes it */
+['card','all'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))$(id).close()}));
 fill(0);
 
 try{start()}catch(e){console.error(e)}
@@ -108,13 +114,6 @@ const ll=(lat,lon)=>V(Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Ma
 let b=bodies[0];b.spin.add(ball(6,new T.MeshBasicMaterial({map:bake('sun',1024)})));b.g.add(glow('#ff7a1a',23,.65));
 /* Mercury: Farmwise */
 b=bodies[1];b.spin.add(planet('farm',1.5));
-const scaffold=orbiter(b,.2,.35,.2),steel=mat('#e8912d',{metalness:.6,roughness:.4});
-[-.6,.6].forEach(y=>add(scaffold,new T.TorusGeometry(1.95,.035,8,48),steel,0,y,0).rotation.x=Math.PI/2);
-for(let i=0;i<8;i++){const a=i*Math.PI/4;add(scaffold,new T.CylinderGeometry(.035,.035,1.5,8),steel,Math.cos(a)*1.95,0,Math.sin(a)*1.95)}
-const sign=new T.Sprite(new T.SpriteMaterial({depthTest:false,map:canvasTex(512,160,x=>{x.fillStyle='#ffc928';x.fillRect(0,0,512,160);x.fillStyle='#15120a';
- for(let i=-40;i<560;i+=48)[0,134].forEach(y=>{x.beginPath();x.moveTo(i,y+26);x.lineTo(i+24,y);x.lineTo(i+48,y);x.lineTo(i+24,y+26);x.fill()});
- x.font='bold 40px Sora, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('UNDER CONSTRUCTION',256,82)})}));
-sign.scale.set(3,.94,1);sign.position.set(0,-1.5,1.9);sign.renderOrder=5;sign.material.depthTest=true;b.g.add(sign);
 /* Earth: Folio, with candlestick skylines and a rising chart line */
 b=bodies[2];b.spin.add(planet('folio',3,2048));
 b.spin.add(ball(3.035,new T.MeshStandardMaterial({map:bake('clouds',1024),transparent:true,depthWrite:false})));
@@ -291,21 +290,20 @@ function release(){quietAt=0;locked=false;if(flight&&!flight.auto&&!flight.relea
 const spinV={x:0,y:0},UP=V(0,1,0),RIGHT=V(1,0,0);
 function turn(i,dx,dy){const g=bodies[i].g;g.rotateOnWorldAxis(UP,dx);g.rotateOnWorldAxis(RIGHT,dy)}
 let turning=false;
-window.solar={thrust:0,sun:1};
+window.solar={thrust:0,sun:1,moving:false};
 
 function frame(now){
  const dt=Math.min((now-last)/1000,.05);last=now;const m=calm?0:dt;clock+=m;uTime.value=clock;
  frameUp();
  bodies.forEach(b=>{if(b.spins!==false&&!turning)b.spin.rotation.y+=m*.06;b.orbit.forEach(([o,s])=>o.rotation.y+=m*s)});
  jup.rotation.y=Math.sin(clock*.2)*.18;wave(clock);
- /* the sign stays facing you however the planet is turned */
- sign.position.set(0,-1.5,1.9).applyQuaternion(bodies[1].g.quaternion.clone().invert());
  snacks.forEach(f=>f.rotation.y+=m*.5);
  if(!calm){tumble(clock);shoot(dt)}
  if(!turning&&!flight){turn(cur,spinV.x,spinV.y);const k=Math.exp(-dt*3);spinV.x*=k;spinV.y*=k}
  if(quietAt&&now>quietAt)release();
 
  let speed=0,roll=0;
+ solar.moving=!!flight;
  if(!solar.landed){dive=null;diveT=Math.max(0,diveT-dt/1.1)}
  if(flight){const f=flight,was=f.u;
   if(f.auto){f.t+=dt;f.u=smooth(clamp(f.t/f.dur,0,1))}else f.u+=(f.to-f.u)*(1-Math.exp(-dt*(f.released?2.6:10)));
@@ -343,14 +341,14 @@ function frame(now){
 requestAnimationFrame(frame);
 
 const step=d=>go((flight?flight.b:cur)+d);
-addEventListener('keydown',e=>{if($('card').open)return;if(e.key=='ArrowRight'||e.key=='ArrowDown')step(1);if(e.key=='ArrowLeft'||e.key=='ArrowUp')step(-1)});
+addEventListener('keydown',e=>{if($('card').open||$('all').open)return;if(e.key=='ArrowRight'||e.key=='ArrowDown')step(1);if(e.key=='ArrowLeft'||e.key=='ArrowUp')step(-1)});
 /* about six mouse-wheel notches, or half a screen of finger travel, per planet */
 addEventListener('wheel',e=>{if($('card').open||e.ctrlKey)return;const px=e.deltaY*(e.deltaMode===1?33:1);drive(clamp(px,-120,120)/600)},{passive:true});
 let finger=null;
 const cv=ren.domElement;
 function spinBy(dx,dy){if(flight||solar.landed)return;const k=5/Math.max(320,Math.min(W,H));spinV.x=dx*k;spinV.y=dy*k;turn(cur,spinV.x,spinV.y)}
 $('app').addEventListener('touchstart',e=>{
- if($('card').open||e.touches.length>1||(panel.contains(e.target)&&panel.scrollHeight>panel.clientHeight+2)){finger=null;return}
+ if($('card').open||$('all').open||e.touches.length>1||(panel.contains(e.target)&&panel.scrollHeight>panel.clientHeight+2)){finger=null;return}
  finger={x:e.touches[0].clientX,y:e.touches[0].clientY,mode:null};locked=false;spinV.x=spinV.y=0},{passive:true});
 $('app').addEventListener('touchmove',e=>{if(!finger)return;const t=e.touches[0],dx=t.clientX-finger.x,dy=t.clientY-finger.y;
  if(!finger.mode){if(Math.hypot(dx,dy)<10)return;

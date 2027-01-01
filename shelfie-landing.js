@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hepta+Slab:wght@500;600;700&display=swap"><style>
-body.shf :is(#panel,#map,#topContact,#soundBtn){opacity:0!important;pointer-events:none}
+body.shf :is(#panel,#bar,#topContact,#soundBtn){opacity:0!important;pointer-events:none}
 #shfDust{position:fixed;inset:0;z-index:31;pointer-events:none;opacity:0;transition:opacity .55s;background:radial-gradient(ellipse at 28% 35%,#d98a5b,transparent 60%),radial-gradient(ellipse at 75% 68%,#b5532f,transparent 55%),#7a2f1b}
 #shfDust.on{opacity:1}
 #shf{position:fixed;inset:0;z-index:21;visibility:hidden;background:#14100d;overflow:hidden}
@@ -38,7 +38,7 @@ box.innerHTML = `<canvas id="shfWorld"></canvas><div id="shfStage">
    <div id="shfStatus"><span>9:41</span><svg width="72" height="14" viewBox="0 0 72 14" fill="#20211f" aria-hidden="true"><path d="M0 9h3v4H0zM5 7h3v6H5zM10 4h3v9h-3zM15 1h3v12h-3z"/><path d="M33 3c3 0 6 1 8 3l-2 2c-3-3-9-3-12 0l-2-2c2-2 5-3 8-3zm0 5c1.5 0 3 .6 4 1.6L33 13l-4-3.4c1-1 2.5-1.6 4-1.6z"/><rect x="47" y="1" width="21" height="12" rx="3.5" fill="none" stroke="#20211f" opacity=".5"/><rect x="49" y="3" width="17" height="8" rx="2"/></svg></div>
    <div id="shfIsland"></div><div id="shfFit"><div id="shfView"></div></div><div id="shfBar"></div>
   </div></div></div>
- <div id="shfSide"><div class="row"><a class="btn main" style="--c:#f0e6d2" href="https://useshelfie.cc/" target="_blank" rel="noopener">Visit Shelfie</a><button class="btn" id="shfPeek">See the library</button><button class="btn" id="shfOff">Take off</button></div><small>Demo shelf</small></div>
+ <div id="shfSide"><div class="row"><a class="btn main" style="--c:#f0e6d2" href="https://useshelfie.cc/" target="_blank" rel="noopener">Visit Shelfie</a><button class="btn" id="shfPeek">See the library</button><button class="btn" id="shfOff">Take off</button></div></div>
 </div>`;
 const dust = document.createElement('div'); dust.id = 'shfDust';
 document.body.append(box, dust);
@@ -276,6 +276,9 @@ function buildLibrary() {
   }
   const run = () => { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame); };
   return {
+    /* compile the shaders now, draw once a moment later to send the textures to the graphics card */
+    warm() { size(); const culled = []; scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); ren.compile(scene, cam);
+      setTimeout(() => { if (!window.solar.landed) ren.render(scene, cam); culled.forEach(o => o.frustumCulled = true); }, 700); },
     size,
     start(done) { leaving = 0; gone = null; arrived = done; t = calm ? 8 : 0; smoke.forEach(q => { q.life = 0; q.s.material.opacity = 0; }); size(); run(); },
     depart(done) { arrived = null; t = Math.max(t, 6.5); leaving = .001; gone = done; run(); },
@@ -315,7 +318,14 @@ addEventListener('keydown', e => { if (!here) return; e.stopImmediatePropagation
 const btn = document.createElement('button');
 btn.className = 'btn main'; btn.id = 'shfLand'; btn.textContent = 'Land on Shelfie'; btn.onclick = land;
 document.querySelector('#panel .row').prepend(btn);
-const sync = () => { const has = $('title').textContent === 'Shelfie'; btn.hidden = !has; if (has) $('visit').hidden = true; };
+/* build this world ahead of time, once the rocket has parked here, so landing doesn't freeze */
+let soon = 0;
+const prepare = () => {
+  if (lib || btn.hidden) return;
+  if (window.solar.moving || window.solar.landed) { soon = setTimeout(prepare, 250); return; }
+  lib = buildLibrary(); if (lib.warm) lib.warm();
+};
+const sync = () => { const has = $('title').textContent === 'Shelfie'; btn.hidden = !has; if (has) $('visit').hidden = true; clearTimeout(soon); if (has) soon = setTimeout(prepare, 500); };
 new MutationObserver(sync).observe($('title'), { childList: true });
 sync();
 const other = solar.land;
