@@ -370,3 +370,23 @@ cv.addEventListener('pointerup',e=>{if(!press||flight||Math.hypot(e.clientX-pres
  if(ray.intersectObject(bodies[cur].spin,true).length&&solar.land)solar.land()});
 const drop=()=>{mouse=null;turning=false;cv.style.cursor='grab'};cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 }
+
+/* what the rocket's metal mirrors on each planet: four soft studio lights, painted straight onto a small cube.
+   Rendering and blurring a real scene for this froze phones as the rocket arrived. */
+window.rocketReflections = () => {
+  const N = 64, base = [31, 16, 10];
+  const lamps = [[-8, 6, 4, [188, 212, 255], 3], [8, 3, 2, [255, 180, 102], 2.5], [0, 9, -3, [255, 255, 255], 2], [-3, -4, 7, [255, 154, 90], 2]]
+    .map(([x, y, z, c, r]) => { const d = Math.hypot(x, y, z); return { x: x / d, y: y / d, z: z / d, c, size: Math.asin(r / d) }; });
+  const face = [(s, t) => [1, -t, -s], (s, t) => [-1, -t, s], (s, t) => [s, 1, t], (s, t) => [s, -1, -t], (s, t) => [s, -t, 1], (s, t) => [-s, -t, -1]];
+  const sides = face.map(f => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = N;
+    const g = cv.getContext('2d'), img = g.createImageData(N, N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const [x, y, z] = f((i + .5) / N * 2 - 1, (j + .5) / N * 2 - 1), d = Math.hypot(x, y, z), px = (j * N + i) * 4, col = base.slice();
+      lamps.forEach(l => { const a = Math.acos(Math.max(-1, Math.min(1, (-x * l.x + y * l.y + z * l.z) / d))), k = Math.max(0, Math.min(1, (l.size * 1.15 - a) / (l.size * .3))); for (let n = 0; n < 3; n++) col[n] += (l.c[n] - col[n]) * k; });
+      img.data[px] = col[0]; img.data[px + 1] = col[1]; img.data[px + 2] = col[2]; img.data[px + 3] = 255;
+    }
+    g.putImageData(img, 0, 0); return cv;
+  });
+  const t = new THREE.CubeTexture(sides); t.needsUpdate = true; return t;
+};

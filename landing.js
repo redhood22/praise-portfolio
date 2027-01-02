@@ -135,6 +135,7 @@ $('island').onclick = () => { stopDemo(); show('alert'); $('tabs').classList.rem
 /* ---------- the city ---------- */
 let city = null;
 function buildCity() {
+  let finish = null;
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z), small = innerWidth <= 760;
   let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const ren = new T.WebGLRenderer({ canvas: $('world'), antialias: true, powerPreference: 'high-performance' });
@@ -279,9 +280,7 @@ function buildCity() {
   for (let i = 0; i < 10; i++) glow(scene, '#5cffb0', .7, PAD.x + Math.cos(i * .628) * 1.48, .55, PAD.z + Math.sin(i * .628) * 1.48);
 
   /* the rocket: metal panels that reflect the city lights */
-  const studio = new T.Scene(); studio.background = new T.Color('#0d1c1a');
-  [[-8, 6, 4, '#bcd4ff', 3], [8, 3, 2, '#ffb466', 2.5], [0, 9, -3, '#ffffff', 2], [-3, -4, 7, '#2ad98a', 2]].forEach(([x, y, z, c, s]) => add(studio, new T.SphereGeometry(s, 16, 12), new T.MeshBasicMaterial({ color: c }), x, y, z));
-  const env = new T.PMREMGenerator(ren).fromScene(studio, .04).texture;
+  const env = window.rocketReflections();
   const panels = tex(1024, 512, (x, w, h) => {
     x.fillStyle = '#e4e7ec'; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(60,66,80,${rnd() * .07})`; x.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 4 + rnd() * 26); }
@@ -357,12 +356,26 @@ function buildCity() {
     if (!calm) raf = requestAnimationFrame(frame);
   }
   return {
-    /* compile the shaders now, draw once a moment later to send the textures to the graphics card */
-    warm() { size(); const culled = []; scene.traverse(o => { if (o.frustumCulled) { culled.push(o); o.frustumCulled = false; } }); ren.compile(scene, cam);
-      setTimeout(() => { if (!window.solar.landed) ren.render(scene, cam); culled.forEach(o => o.frustumCulled = true); }, 700); },
+    /* get the graphics card ready a few pieces per frame, so nothing stalls while the rocket is parked */
+    warm() {
+      size(); const lit = o => { let has = !!o.isLight; o.traverse(c => { if (c.isLight) has = true; }); return has; },
+        parts = scene.children.filter(o => !lit(o) && (o.isMesh || o.isPoints || o.isSprite || o.isGroup)), was = parts.map(o => o.visible);
+      let at = 0, id = 0;
+      const show = on => parts.forEach((o, i) => { o.visible = on(i) && was[i]; });
+      const cull = on => parts.forEach(o => o.traverse(c => { if (on) { if (c.userData.culled) c.frustumCulled = true; } else if (c.frustumCulled) { c.userData.culled = true; c.frustumCulled = false; } }));
+      const end = () => { cancelAnimationFrame(id); show(() => true); cull(true); finish = null; };
+      const next = () => {
+        if (window.solar.landed) return end();
+        if (window.solar.moving) { id = requestAnimationFrame(next); return; }
+        show(i => i >= at && i < at + 4); cull(false);ren.render(scene, cam); at += 4;
+        if (at < parts.length) { id = requestAnimationFrame(next); return; }
+        end();  id = requestAnimationFrame(() => { if (!window.solar.landed) ren.render(scene, cam); });
+      };
+      finish = end; id = requestAnimationFrame(next);
+    },
     size,
     depart(done) { arrived = null; t = Math.max(t, 6.5); leaving = .001; gone = done; cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame); },
-    start(done) { leaving = 0; gone = null; arrived = done; t = calm ? 8 : 0; last = 0; smoke.forEach(q => { q.life = 0; q.s.material.opacity = 0; }); size(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); },
+    start(done) { if (finish) finish(); leaving = 0; gone = null; arrived = done; t = calm ? 8 : 0; last = 0; smoke.forEach(q => { q.life = 0; q.s.material.opacity = 0; }); size(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); },
     stop() { arrived = gone = null; cancelAnimationFrame(raf); },
     skip() { arrived = null; },
     redraw() { if (calm) raf = requestAnimationFrame(frame); }
